@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+  <meta charset="utf-8">
+  <title>Avengers Memory Challenge</title>
+  <link href="https://fonts.googleapis.com/css?family=Press+Start+2P" rel="stylesheet">
+  <style>
+    body {
+      text-align: center;
+      background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      color: white;
+    }
+
+    #level-title {
+      font-family: 'Press Start 2P', cursive;
+      font-size: 2.5rem;
+      margin: 3% 0;
+      color: #FFD700;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+    }
+
+    .container {
+      display: block;
+      width: 80%;
+      margin: auto;
+      max-width: 900px;
+    }
+
+    .row {
+      display: flex;
+      justify-content: center;
+      margin: 15px 0;
+      gap: 15px;
+    }
+
+    .btn {
+      display: inline-block;
+      height: 150px;
+      width: 150px;
+      border: 5px solid #333;
+      border-radius: 15px;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    }
+
+    .btn:hover {
+      transform: scale(1.05);
+    }
+
+    .btn::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 60px;
+      height: 60px;
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+
+    .game-over {
+      background: radial-gradient(circle, rgba(255,0,0,0.8) 0%, rgba(139,0,0,0.6) 100%) !important;
+      animation: gameOverPulse 0.5s ease-in-out;
+    }
+
+    @keyframes gameOverPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    /* Avengers color themes */
+    .ironman {
+      background: #DC143C;
+      border-color: #000000;
+    }
+
+    .ironman::after {
+      font-size: 40px;
+    }
+
+    .captain {
+      background: #1E3A8A;
+      border-color: #000000;
+    }
+
+    .captain::after {
+      font-size: 40px;
+    }
+
+    .hulk {
+      background: #16A34A;
+      border-color: #000000;
+    }
+
+    .hulk::after {
+      font-size: 40px;
+    }
+
+    .thor {
+      background: #F59E0B;
+      border-color: #000000;
+    }
+
+    .thor::after {
+      
+      font-size: 40px;
+    }
+
+    .blackwidow {
+      background: #4B5563;
+      border-color: #000000;
+    }
+
+    .blackwidow::after {
+      font-size: 40px;
+    }
+
+    .hawkeye {
+      background: #A16207;
+      border-color: #000000;
+    }
+
+    .hawkeye::after {
+      font-size: 40px;
+    }
+
+    .scarletwitch {
+      background: #DC143C;
+      border-color: #000000;
+    }
+
+    .scarletwitch::after {
+      font-size: 40px;
+    }
+
+    .vision {
+      background: #FF6347;
+      border-color: #000000;
+    }
+
+    .vision::after {
+      font-size: 40px;
+    }
+
+    .pressed {
+      box-shadow: 0 0 30px #FFD700, inset 0 0 20px rgba(255,255,255,0.3);
+      transform: scale(0.95);
+    }
+
+    .victory-screen {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f0f23 100%);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+    }
+
+    .victory-content {
+      text-align: center;
+      padding: 40px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 20px;
+      backdrop-filter: blur(10px);
+      border: 2px solid #FFD700;
+    }
+
+    .victory-title {
+      font-family: 'Press Start 2P', cursive;
+      font-size: 3rem;
+      color: #FFD700;
+      margin-bottom: 30px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+      animation: glow 2s ease-in-out infinite alternate;
+    }
+
+    @keyframes glow {
+      from { text-shadow: 2px 2px 4px rgba(0,0,0,0.8), 0 0 10px #FFD700; }
+      to { text-shadow: 2px 2px 4px rgba(0,0,0,0.8), 0 0 20px #FFD700, 0 0 30px #FFD700; }
+    }
+
+    .whatsapp-link {
+      display: inline-block;
+      background: #25D366;
+      color: white;
+      padding: 15px 30px;
+      border-radius: 15px;
+      text-decoration: none;
+      font-family: 'Press Start 2P', cursive;
+      font-size: 1rem;
+      margin: 20px 0;
+      transition: all 0.3s;
+      border: 2px solid #FFD700;
+    }
+
+    .whatsapp-link:hover {
+      transform: scale(1.05);
+      box-shadow: 0 5px 15px rgba(37, 211, 102, 0.4);
+      background: #128C7E;
+    }
+
+    .victory-message {
+      font-family: 'Press Start 2P', cursive;
+      font-size: 1.2rem;
+      color: #FFD700;
+      margin: 20px 0;
+    }
+
+    .play-again-btn {
+      background: linear-gradient(135deg, #DC143C 0%, #FF6B35 100%);
+      color: white;
+      border: none;
+      padding: 15px 30px;
+      font-family: 'Press Start 2P', cursive;
+      font-size: 1rem;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-top: 20px;
+      transition: all 0.3s;
+    }
+
+    .play-again-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 5px 15px rgba(220, 20, 60, 0.4);
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        width: 95%;
+      }
+      
+      .btn {
+        width: 80px;
+        height: 80px;
+      }
+      
+      .btn::after {
+        width: 30px;
+        height: 30px;
+        font-size: 20px;
+      }
+      
+      .row {
+        gap: 8px;
+        margin: 8px 0;
+      }
+      
+      #level-title {
+        font-size: 1.2rem;
+      }
+      
+      .victory-title {
+        font-size: 1.5rem;
+      }
+      
+      .whatsapp-link {
+        font-size: 0.8rem;
+        padding: 12px 20px;
+      }
+    }
+
+    @media (min-width: 769px) and (max-width: 1024px) {
+      .btn {
+        width: 120px;
+        height: 120px;
+      }
+      
+      .btn::after {
+        width: 50px;
+        height: 50px;
+        font-size: 35px;
+      }
+      
+      .row {
+        gap: 12px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <h1 id="level-title">Press Any Key to Start the Avengers Challenge</h1>
+  
+  <div class="container">
+    <!-- First row: 4 buttons -->
+    <div class="row">
+      <div type="button" id="ironman" class="btn ironman"></div>
+      <div type="button" id="captain" class="btn captain"></div>
+      <div type="button" id="hulk" class="btn hulk"></div>
+      <div type="button" id="thor" class="btn thor"></div>
+    </div>
+
+    <!-- Second row: 4 buttons -->
+    <div class="row">
+      <div type="button" id="blackwidow" class="btn blackwidow"></div>
+      <div type="button" id="hawkeye" class="btn hawkeye"></div>
+      <div type="button" id="scarletwitch" class="btn scarletwitch"></div>
+      <div type="button" id="vision" class="btn vision"></div>
+    </div>
+  </div>
+
+  <div id="victory-screen" class="victory-screen">
+    <div class="victory-content">
+      <h1 class="victory-title">🏆 AVENGERS ASSEMBLED! 🏆</h1>
+      <p class="victory-message">You have completed all 9 levels!</p>
+      <p class="victory-message">You are a true Avenger!</p>
+      
+      <a href="https://chat.whatsapp.com/FHMbOVcvgdn4OhG8hKYW0I" target="_blank" class="whatsapp-link">
+        🎁 Claim Your Reward!
+      </a>
+      
+      <p style="color: #FFD700; font-family: 'Press Start 2P', cursive; font-size: 0.8rem;">
+        Join our WhatsApp group for your prize!
+      </p>
+      
+      <button class="play-again-btn" onclick="playAgain()">
+        Play Again
+      </button>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+  <script>
+    var buttonColors = ["ironman", "captain", "hulk", "thor", "blackwidow", "hawkeye", "scarletwitch", "vision"];
+    var gamePattern = [];
+    var userClickPattern = [];
+    var started = false;
+    var level = 0;
+    var maxLevel = 9;
+
+    // Start game on first keypress
+    $(document).keypress(function () {
+      if (!started) {
+        $("#level-title").text("Level " + level);
+        nextSequence();
+        started = true;
+      }
+    });
+
+    // Button click
+    $(".btn").click(function (event) {
+      var userChosenColor = event.target.id;
+      userClickPattern.push(userChosenColor);
+      playSound(userChosenColor);
+      animatePress(userChosenColor);
+      checkAnswer(userClickPattern.length - 1);
+    });
+
+    // Generate next color sequence (with no consecutive repeats)
+    function nextSequence() {
+      userClickPattern = [];
+      level++;
+      $("#level-title").text("Level " + level);
+
+      var randomChosenColor;
+      var lastColor = gamePattern[gamePattern.length - 1];
+      
+      // Keep generating random colors until we get one different from the last
+      do {
+        var randomNumber = Math.floor(Math.random() * 8);
+        randomChosenColor = buttonColors[randomNumber];
+      } while (randomChosenColor === lastColor && gamePattern.length > 0);
+      
+      gamePattern.push(randomChosenColor);
+
+      setTimeout(function() {
+        $("#" + randomChosenColor)
+          .fadeOut(100)
+          .fadeIn(100)
+          .fadeOut(100)
+          .fadeIn(100);
+        playSound(randomChosenColor);
+      }, 600);
+    }
+
+    // Check user input
+    function checkAnswer(currentLevel) {
+      if (gamePattern[currentLevel] === userClickPattern[currentLevel]) {
+        if (userClickPattern.length === gamePattern.length) {
+          if (level === maxLevel) {
+            // Player won the game!
+            setTimeout(function() {
+              showVictoryScreen();
+            }, 1000);
+          } else {
+            setTimeout(function () {
+              nextSequence();
+            }, 1000);
+          }
+        }
+      } else {
+        playSound("wrong");
+        $("body").addClass("game-over");
+        $("#level-title").text("Game Over! Press Any Key to Restart");
+
+        setTimeout(function () {
+          $("body").removeClass("game-over");
+        }, 200);
+
+        startOver();
+      }
+    }
+
+    // Show victory screen
+    function showVictoryScreen() {
+      $("#victory-screen").css("display", "flex");
+      playSound("victory");
+    }
+
+    // Play again function
+    function playAgain() {
+      $("#victory-screen").hide();
+      startOver();
+      $("#level-title").text("Press Any Key to Start the Avengers Challenge");
+    }
+
+    // Play sound (using Web Audio API for better browser compatibility)
+    function playSound(name) {
+      var audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      var oscillator = audioContext.createOscillator();
+      var gainNode = audioContext.createGain();
+      
+      oscillator.connect(gainNode);
+      gainNode.connect(audioContext.destination);
+      
+      var frequencies = {
+        "ironman": 261.63,    // C4
+        "captain": 293.66,    // D4
+        "hulk": 329.63,       // E4
+        "thor": 349.23,       // F4
+        "blackwidow": 392.00, // G4
+        "hawkeye": 440.00,    // A4
+        "scarletwitch": 493.88, // B4
+        "vision": 523.25,     // C5
+        "wrong": 150,         // Low frequency for wrong sound
+        "victory": 587.33     // D5 for victory
+      };
+      
+      oscillator.frequency.setValueAtTime(frequencies[name] || 200, audioContext.currentTime);
+      oscillator.type = name === "wrong" ? "sawtooth" : "sine";
+      
+      gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+      
+      oscillator.start(audioContext.currentTime);
+      oscillator.stop(audioContext.currentTime + 0.5);
+    }
+
+    // Animate button press
+    function animatePress(currentColor) {
+      $("#" + currentColor).addClass("pressed");
+      setTimeout(function () {
+        $("#" + currentColor).removeClass("pressed");
+      }, 100);
+    }
+
+    // Restart the game
+    function startOver() {
+      level = 0;
+      gamePattern = [];
+      started = false;
+    }
+  </script>
+</body>
+
+</html>
