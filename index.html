@@ -5,6 +5,9 @@
   <meta charset="utf-8">
   <title>Avengers Memory Challenge</title>
   <link href="https://fonts.googleapis.com/css?family=Press+Start+2P" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
   <style>
     body {
       text-align: center;
@@ -21,6 +24,49 @@
       margin: 3% 0;
       color: #FFD700;
       text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+    }
+
+    .instructions {
+      background: rgba(255,255,255,0.1);
+      border: 2px solid #FFD700;
+      border-radius: 15px;
+      padding: 30px;
+      margin: 20px auto;
+      max-width: 800px;
+      backdrop-filter: blur(10px);
+      font-family:"poppins";
+    }
+
+    .instructions h2 {
+      color: #FFD700;
+      font-size: 1.5rem;
+      margin-bottom: 20px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+    }
+
+    .instructions-list {
+      text-align: left;
+      color: #FFFFFF;
+      font-size: 0.8rem;
+      line-height: 1.8;
+      margin-bottom: 20px;
+    }
+
+    .instructions-list li {
+      margin: 15px 0;
+      padding-left: 10px;
+    }
+
+    .start-prompt {
+      color: #FFD700;
+      font-size: 1rem;
+      animation: blink 1.5s infinite;
+      margin: 20px 0;
+    }
+
+    @keyframes blink {
+      0%, 50% { opacity: 1; }
+      51%, 100% { opacity: 0.5; }
     }
 
     .container {
@@ -237,6 +283,14 @@
       box-shadow: 0 5px 15px rgba(220, 20, 60, 0.4);
     }
 
+    .game-started .instructions {
+      display: none !important;
+    }
+
+    .game-started .start-prompt {
+      display: none;
+    }
+
     @media (max-width: 768px) {
       .container {
         width: 95%;
@@ -270,6 +324,23 @@
         font-size: 0.8rem;
         padding: 12px 20px;
       }
+
+      .instructions {
+        padding: 20px;
+        margin: 10px;
+      }
+
+      .instructions h2 {
+        font-size: 1.2rem;
+      }
+
+      .instructions-list {
+        font-size: 0.7rem;
+      }
+
+      .start-prompt {
+        font-size: 0.8rem;
+      }
     }
 
     @media (min-width: 769px) and (max-width: 1024px) {
@@ -292,7 +363,11 @@
 </head>
 
 <body>
-  <h1 id="level-title">Press Any Key to Start the Avengers Challenge</h1>
+  <h1 id="level-title">Avengers Memory Challenge</h1>
+  
+  <div class="start-prompt">
+    ⚡ Press Any Key to Start Your Mission ⚡
+  </div>
   
   <div class="container">
     <!-- First row: 4 buttons -->
@@ -312,10 +387,34 @@
     </div>
   </div>
 
+  <div id="instructions" class="instructions">
+    <h2>🎯 HOW TO PLAY</h2>
+    <ol class="instructions-list">
+      <li><strong>Watch the sequence:</strong> The game will light up Avenger buttons in a pattern</li>
+      <li><strong>Remember the order:</strong> Pay attention to which heroes light up and in what sequence</li>
+      <li><strong>Repeat the pattern:</strong> Click the buttons in the exact same order you saw</li>
+      <li><strong>Level up:</strong> Each level adds one more hero to the sequence</li>
+      <li><strong>Stay focused:</strong> One wrong click and it's game over!</li>
+      <li><strong>Reach level 12:</strong> Complete all 12 levels to become a true Avenger!</li>
+    </ol>
+  </div>
+
+  <div id="game-description" class="instructions" style="display: none;">
+    <h2>🎯 HOW TO PLAY</h2>
+    <ol class="instructions-list">
+      <li><strong>Watch the sequence:</strong> The game will light up Avenger buttons in a pattern</li>
+      <li><strong>Remember the order:</strong> Pay attention to which heroes light up and in what sequence</li>
+      <li><strong>Repeat the pattern:</strong> Click the buttons in the exact same order you saw</li>
+      <li><strong>Level up:</strong> Each level adds one more hero to the sequence</li>
+      <li><strong>Stay focused:</strong> One wrong click and it's game over!</li>
+      <li><strong>Reach level 12:</strong> Complete all 12 levels to become a true Avenger!</li>
+    </ol>
+  </div>
+
   <div id="victory-screen" class="victory-screen">
     <div class="victory-content">
       <h1 class="victory-title">🏆 AVENGERS ASSEMBLED! 🏆</h1>
-      <p class="victory-message">You have completed all 9 levels!</p>
+      <p class="victory-message">You have completed all 12 levels!</p>
       <p class="victory-message">You are a true Avenger!</p>
       
       <a href="https://chat.whatsapp.com/FHMbOVcvgdn4OhG8hKYW0I" target="_blank" class="whatsapp-link">
@@ -339,11 +438,12 @@
     var userClickPattern = [];
     var started = false;
     var level = 0;
-    var maxLevel = 9;
+    var maxLevel = 12;
 
     // Start game on first keypress
     $(document).keypress(function () {
       if (!started) {
+        $("body").addClass("game-started");
         $("#level-title").text("Level " + level);
         nextSequence();
         started = true;
@@ -352,11 +452,13 @@
 
     // Button click
     $(".btn").click(function (event) {
-      var userChosenColor = event.target.id;
-      userClickPattern.push(userChosenColor);
-      playSound(userChosenColor);
-      animatePress(userChosenColor);
-      checkAnswer(userClickPattern.length - 1);
+      if (started) {
+        var userChosenColor = event.target.id;
+        userClickPattern.push(userChosenColor);
+        playSound(userChosenColor);
+        animatePress(userChosenColor);
+        checkAnswer(userClickPattern.length - 1);
+      }
     });
 
     // Generate next color sequence (with no consecutive repeats)
@@ -423,8 +525,9 @@
     // Play again function
     function playAgain() {
       $("#victory-screen").hide();
+      $("body").removeClass("game-started");
       startOver();
-      $("#level-title").text("Press Any Key to Start the Avengers Challenge");
+      $("#level-title").text("Avengers Memory Challenge");
     }
 
     // Play sound (using Web Audio API for better browser compatibility)
@@ -477,3 +580,4 @@
 </body>
 
 </html>
+
